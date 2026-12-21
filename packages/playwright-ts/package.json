@@ -1,0 +1,24 @@
+{
+  "name": "@qa-ecommerce-sandbox/playwright-ts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:setup": "playwright test --project=setup",
+    "test:db": "playwright test --project=db",
+    "test:api": "playwright test --project=api",
+    "test:ui:guest": "playwright test --project=ui-guest",
+    "test:ui:auth": "playwright test --project=ui-auth",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0",
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.7.3"
+  }
+}

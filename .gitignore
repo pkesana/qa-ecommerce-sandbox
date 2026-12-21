@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env
+.auth/
+playwright-report/
+test-results/
+*.db
+*.db-journal
+P1-eCommApp.md
+P2-Playwright.md
+P3-GenerateTests.md
+P4-GitHubActions.md
