@@ -24,7 +24,7 @@ qa-ecommerce-sandbox/
 │       │   └── ui/                 # Guest vs. Authenticated browser E2E showcase specs
 │       └── playwright.config.ts    # 5-project orchestration + auto webServer lifecycle
 └── .github/workflows/
-    └── playwright.yml              # Two-stage CI pipeline (Fast API/DB gate -> Chromium UI tests)
+    └── playwright.yml              # Manual/on-demand CI pipeline with suite selector & Secrets
 ```
 
 ---
@@ -57,7 +57,15 @@ Instead of running slow browser tests for everything, `playwright.config.ts` sep
    * **Table Pagination:** Loops through `/orders` pages using Next/Prev controls and verifies row counts.
 5. **Lifecycle Hooks & Reporting:** Uses `test.describe`, `beforeAll`, `beforeEach`, `afterEach`, `afterAll`, and `test.step()` for structured HTML trace reports, plus `retries` and `trace: 'on-first-retry'`.
 
-### C. Token-Optimized Multi-LLM Strategy
+### C. Security & Environment Setup (Local & CI)
+* **Local Development:** Copy `.env.example` to `.env` inside `packages/playwright-ts/` (git-ignored).
+* **GitHub Actions Secrets:** Credentials are never hardcoded in `.github/workflows/playwright.yml`. Configure these 4 encrypted secrets in **Settings → Secrets and variables → Actions** (or via `gh secret set`):
+  * `TEST_USER_EMAIL`
+  * `TEST_USER_PASSWORD`
+  * `BASIC_AUTH_USER`
+  * `BASIC_AUTH_PASS`
+
+### D. Token-Optimized Multi-LLM Strategy
 When maintaining or expanding this repo with AI agents (e.g., Google Antigravity):
 * **Enforce `data-testid="component-action"`:** Prevents agents from guessing brittle CSS/XPath selectors.
 * **Layer-Scoped Context:** Only pass `schema.prisma` when writing DB tests, and only pass `pages/` when writing UI tests—never load the entire monorepo into one prompt.
@@ -76,6 +84,8 @@ When maintaining or expanding this repo with AI agents (e.g., Google Antigravity
 | **Run UI Tests Only** | `npm run test:ui` |
 | **Open Playwright UI Debugger** | `npm run test:e2e -- --ui` |
 | **View Last HTML Report** | `npm --prefix packages/playwright-ts exec -- playwright show-report` |
+| **Trigger CI Manually (`gh`)** | `gh workflow run playwright.yml -f test_suite=all` *(or `api-db` / `ui`)* |
+| **Disable / Enable CI Workflow** | `gh workflow disable playwright.yml` / `gh workflow enable playwright.yml` |
 
 ---
 
@@ -83,8 +93,8 @@ When maintaining or expanding this repo with AI agents (e.g., Google Antigravity
 
 Use this sequence when presenting your project to hiring managers, interviewers, or QA peers:
 
-1. **Show the Monorepo & Zod Config (30 sec):**
-   * Open `package.json` and `packages/playwright-ts/config/env.ts` to highlight workspace isolation and fail-fast environment validation.
+1. **Show the Monorepo, Zod Config & Secrets Hygiene (30 sec):**
+   * Open `package.json`, `packages/playwright-ts/config/env.ts`, and `.github/workflows/playwright.yml` to highlight workspace isolation, fail-fast environment validation, and GitHub Secrets security.
 2. **Tour the Demo E-Commerce App (1 min):**
    * Start `npm run dev:web` and open `http://localhost:3000/products`, `/orders` (paginated table), and `/qa-playground` (alerts, iframe, multi-tab invoice, Basic Auth).
    * Mention the `/api/test/reset` hook built specifically for deterministic test state.
@@ -93,6 +103,6 @@ Use this sequence when presenting your project to hiring managers, interviewers,
 4. **Demonstrate Playwright UI Mode & Trace Viewer (1.5 min):**
    * Run `npm run test:e2e -- --ui` and trigger `checkout.auth.spec.ts` vs. `checkout.guest.spec.ts`.
    * Highlight `test.step()` readability, `storageState` auth reuse, iframe locators, and DOM snapshots.
-5. **Show GitHub Actions Two-Stage CI (1 min):**
-   * Open `.github/workflows/playwright.yml` and your GitHub repository's **Actions** tab.
+5. **Show GitHub Actions On-Demand Two-Stage CI (1 min):**
+   * Open your GitHub repository's **Actions** tab and click **Run workflow** to show the `test_suite` dropdown (`all`, `api-db`, `ui`).
    * Explain how Job 1 (`API & DB Tests`) acts as a fast gate before Job 2 (`UI Tests`) installs Chromium and uploads the `playwright-report` artifact.
