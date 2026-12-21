@@ -21,10 +21,10 @@ env:
   CI: true
   DATABASE_URL: "file:${{ github.workspace }}/apps/web/prisma/dev.db"
   BASE_URL: http://localhost:3000
-  TEST_USER_EMAIL: test@example.com
-  TEST_USER_PASSWORD: Password123!
-  BASIC_AUTH_USER: admin
-  BASIC_AUTH_PASS: secret123
+  TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+  TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+  BASIC_AUTH_USER: ${{ secrets.BASIC_AUTH_USER }}
+  BASIC_AUTH_PASS: ${{ secrets.BASIC_AUTH_PASS }}
 
 jobs:
   api-and-db:
